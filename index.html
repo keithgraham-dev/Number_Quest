@@ -9,89 +9,168 @@
   <script src="js/script.js" defer></script>
 </head>
 <body>
-  <main class="game-card">
-    <p class="eyebrow">A number guessing game</p>
-    <h1>Number Quest</h1>
-    <p class="introduction">
-      Choose a difficulty, then find the secret number before your attempts run out.
-    </p>
-
-    <div class="difficulty-control">
-      <label for="difficulty-select">Difficulty</label>
-      <select id="difficulty-select" name="difficulty" aria-describedby="difficulty-help">
-        <option value="easy">Easy (1–50, 10 attempts)</option>
-        <option value="medium">Medium (1–100, 7 attempts)</option>
-        <option value="hard">Hard (1–500, 8 attempts)</option>
-      </select>
-      <p id="difficulty-help" class="field-help">Changing difficulty starts a new round.</p>
-    </div>
-
-    <div class="game-status">
-      <p id="current-difficulty">Difficulty: Easy</p>
-      <p id="attempts">Attempts: 0 / 10</p>
-      <p id="remaining-attempts">Remaining attempts: 10</p>
-    </div>
-
-    <form id="guess-form" novalidate>
-      <label for="guess-input">Your guess</label>
-      <div class="guess-controls">
-        <input
-          id="guess-input"
-          name="guess"
-          type="number"
-          min="1"
-          max="50"
-          step="1"
-          placeholder="Enter 1–50"
-          inputmode="numeric"
-          autocomplete="off"
-          aria-describedby="feedback"
-        >
-        <button class="button button-primary" type="submit">Guess</button>
+  <main>
+    <section id="main-menu-screen" class="game-card screen menu-screen" aria-labelledby="menu-heading">
+      <p class="eyebrow">System ready</p>
+      <h1 id="menu-heading" tabindex="-1">Number Quest</h1>
+      <p class="menu-subtitle">Decode the secret number. Trust the clues. Beat the attempt limit.</p>
+      <div class="menu-status" aria-label="Game ready status">
+        <span class="status-dot" aria-hidden="true"></span>
+        Ready to explore
       </div>
-    </form>
-
-    <p id="feedback" class="feedback feedback--neutral" role="status" aria-live="polite" aria-atomic="true">
-      Make your first guess to begin.
-    </p>
-
-    <section id="result-panel" class="result-panel" aria-labelledby="result-heading" hidden>
-      <span id="result-icon" class="result-icon" aria-hidden="true"></span>
-      <h2
-        id="result-heading"
-        class="result-heading"
-        tabindex="-1"
-        aria-describedby="result-secret result-attempts result-round-score result-score-breakdown"
-      ></h2>
-      <p id="result-message"></p>
-      <p id="result-secret" class="result-detail"></p>
-      <p id="result-attempts" class="result-detail"></p>
-      <p id="result-round-score" class="result-round-score"></p>
-      <p id="result-score-breakdown" class="result-score-breakdown"></p>
-      <button id="result-restart-button" class="button button-primary" type="button"></button>
+      <nav class="menu-actions" aria-label="Main menu">
+        <button id="menu-play-button" class="button button-primary menu-play" type="button">
+          <span>Play</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button id="menu-stats-button" class="button button-secondary" type="button">Statistics</button>
+        <button id="menu-settings-button" class="button button-secondary" type="button">Settings</button>
+      </nav>
     </section>
 
-    <section class="score-panel" aria-labelledby="score-heading">
-      <h2 id="score-heading">Score</h2>
-      <p id="latest-round-score">
-        Latest round score: Not completed
-      </p>
-      <p id="score-breakdown" class="score-breakdown">
-        Complete a round to see the base points and efficiency bonus.
-      </p>
-      <p id="session-score" class="session-score">
-        Session score: 0 points
-      </p>
+    <section id="difficulty-screen" class="game-card screen" aria-labelledby="difficulty-heading" hidden>
+      <p class="eyebrow">Mission setup</p>
+      <h2 id="difficulty-heading" class="screen-heading" tabindex="-1">Choose difficulty</h2>
+      <p class="screen-introduction">Select your number range and attempt limit.</p>
+
+      <fieldset class="difficulty-options">
+        <legend class="visually-hidden">Difficulty</legend>
+        <label class="difficulty-option">
+          <input type="radio" name="difficulty" value="easy" checked>
+          <span class="difficulty-option-content">
+            <strong>Easy</strong>
+            <span>Range: 1–50</span>
+            <span>10 attempts</span>
+          </span>
+        </label>
+        <label class="difficulty-option">
+          <input type="radio" name="difficulty" value="medium">
+          <span class="difficulty-option-content">
+            <strong>Medium</strong>
+            <span>Range: 1–100</span>
+            <span>7 attempts</span>
+          </span>
+        </label>
+        <label class="difficulty-option">
+          <input type="radio" name="difficulty" value="hard">
+          <span class="difficulty-option-content">
+            <strong>Hard</strong>
+            <span>Range: 1–500</span>
+            <span>8 attempts</span>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="screen-actions">
+        <button id="difficulty-back-button" class="button button-secondary" type="button">Back</button>
+        <button id="start-game-button" class="button button-primary" type="button">Start Game</button>
+      </div>
     </section>
 
-    <div class="game-footer">
-      <button id="restart-button" class="button button-secondary" type="button">
-        Restart round
-      </button>
-      <button id="new-session-button" class="button button-new-session" type="button">
-        New Session
-      </button>
-    </div>
+    <section id="gameplay-screen" class="game-card screen" aria-labelledby="game-heading" hidden>
+      <div class="game-heading-row">
+        <div>
+          <p class="eyebrow">Active mission</p>
+          <h2 id="game-heading" class="screen-heading" tabindex="-1">Number Quest</h2>
+        </div>
+        <button id="game-menu-button" class="button button-secondary" type="button">Main Menu</button>
+      </div>
+
+      <div class="difficulty-control gameplay-difficulty">
+        <label for="difficulty-select">Difficulty</label>
+        <select id="difficulty-select" name="difficulty" aria-describedby="difficulty-help">
+          <option value="easy">Easy (1–50, 10 attempts)</option>
+          <option value="medium">Medium (1–100, 7 attempts)</option>
+          <option value="hard">Hard (1–500, 8 attempts)</option>
+        </select>
+        <p id="difficulty-help" class="field-help">Changing difficulty starts a new round.</p>
+      </div>
+
+      <div class="game-status">
+        <p id="current-difficulty">Difficulty: Easy</p>
+        <p id="attempts">Attempts: 0 / 10</p>
+        <p id="remaining-attempts">Remaining attempts: 10</p>
+      </div>
+
+      <form id="guess-form" novalidate>
+        <label for="guess-input">Your guess</label>
+        <div class="guess-controls">
+          <input
+            id="guess-input"
+            name="guess"
+            type="number"
+            min="1"
+            max="50"
+            step="1"
+            placeholder="Enter 1–50"
+            inputmode="numeric"
+            autocomplete="off"
+            aria-describedby="feedback"
+          >
+          <button class="button button-primary" type="submit">Guess</button>
+        </div>
+      </form>
+
+      <p id="feedback" class="feedback feedback--neutral" role="status" aria-live="polite" aria-atomic="true">
+        Make your first guess to begin.
+      </p>
+
+      <section id="result-panel" class="result-panel" aria-labelledby="result-heading" hidden>
+        <span id="result-icon" class="result-icon" aria-hidden="true"></span>
+        <h2
+          id="result-heading"
+          class="result-heading"
+          tabindex="-1"
+          aria-describedby="result-secret result-attempts result-round-score result-score-breakdown"
+        ></h2>
+        <p id="result-message"></p>
+        <p id="result-secret" class="result-detail"></p>
+        <p id="result-attempts" class="result-detail"></p>
+        <p id="result-round-score" class="result-round-score"></p>
+        <p id="result-score-breakdown" class="result-score-breakdown"></p>
+        <div class="result-actions">
+          <button id="result-restart-button" class="button button-primary" type="button"></button>
+          <button id="change-difficulty-button" class="button button-secondary" type="button">Change Difficulty</button>
+          <button id="result-menu-button" class="button button-secondary" type="button">Main Menu</button>
+        </div>
+      </section>
+
+      <section class="score-panel" aria-labelledby="score-heading">
+        <h2 id="score-heading">Score</h2>
+        <p id="latest-round-score">
+          Latest round score: Not completed
+        </p>
+        <p id="score-breakdown" class="score-breakdown">
+          Complete a round to see the base points and efficiency bonus.
+        </p>
+        <p id="session-score" class="session-score">
+          Session score: 0 points
+        </p>
+      </section>
+
+      <div class="game-footer">
+        <button id="restart-button" class="button button-secondary" type="button">
+          Restart round
+        </button>
+        <button id="new-session-button" class="button button-new-session" type="button">
+          New Session
+        </button>
+      </div>
+    </section>
+
+    <section id="statistics-screen" class="game-card screen" aria-labelledby="statistics-heading" hidden>
+      <p class="eyebrow">Records archive</p>
+      <h2 id="statistics-heading" class="screen-heading" tabindex="-1">Statistics</h2>
+      <p class="placeholder-copy">Player statistics and personal records will be available in a future update.</p>
+      <button id="statistics-back-button" class="button button-secondary" type="button">Back to Main Menu</button>
+    </section>
+
+    <section id="settings-screen" class="game-card screen" aria-labelledby="settings-heading" hidden>
+      <p class="eyebrow">System preferences</p>
+      <h2 id="settings-heading" class="screen-heading" tabindex="-1">Settings</h2>
+      <p class="placeholder-copy">Sound and gameplay preferences will be available in a future update.</p>
+      <button id="settings-back-button" class="button button-secondary" type="button">Back to Main Menu</button>
+    </section>
 
     <dialog id="new-session-dialog" class="confirm-dialog" aria-labelledby="dialog-heading" aria-describedby="dialog-description">
       <h2 id="dialog-heading">Start a new session?</h2>
@@ -104,6 +183,21 @@
         </button>
         <button id="confirm-new-session" class="button button-new-session" type="button">
           Reset session
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="leave-game-dialog" class="confirm-dialog" aria-labelledby="leave-dialog-heading" aria-describedby="leave-dialog-description">
+      <h2 id="leave-dialog-heading">Leave this round?</h2>
+      <p id="leave-dialog-description">
+        This round is unfinished. Leaving now will discard your progress in this round, but preserve your session score.
+      </p>
+      <div class="dialog-actions">
+        <button id="cancel-leave-button" class="button button-secondary" type="button" autofocus>
+          Keep playing
+        </button>
+        <button id="confirm-leave-button" class="button button-primary" type="button">
+          Return to Menu
         </button>
       </div>
     </dialog>

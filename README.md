@@ -6,6 +6,13 @@ A browser-based number guessing game built with HTML, CSS, and vanilla JavaScrip
 
 Open `index.html` in a modern web browser. No installation or build step is needed.
 
+## Game screens
+
+The page opens on the Main Menu. **Play** opens Difficulty Selection, while
+**Statistics** and **Settings** open clearly marked placeholders. Starting a game
+opens the gameplay screen, and completed rounds offer Play Again, Change
+Difficulty, and Main Menu actions.
+
 ## How to play
 
 Choose a difficulty and enter a whole number within its range. The game tells you
