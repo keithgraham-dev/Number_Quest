@@ -1,6 +1,13 @@
 :root {
   color-scheme: dark;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
   background: #080f1f;
   color: #f2f7ff;
   font-synthesis: none;
@@ -28,6 +35,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   min-width: 0;
   min-height: 100vh;
@@ -37,8 +48,16 @@ body {
   place-items: safe center;
   padding: 24px;
   background:
-    radial-gradient(ellipse at 14% 8%, rgba(85, 167, 255, 0.15), transparent 38%),
-    radial-gradient(ellipse at 88% 92%, rgba(66, 232, 216, 0.09), transparent 42%),
+    radial-gradient(
+      ellipse at 14% 8%,
+      rgba(85, 167, 255, 0.15),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 88% 92%,
+      rgba(66, 232, 216, 0.09),
+      transparent 42%
+    ),
     var(--color-background);
 }
 
@@ -48,8 +67,203 @@ body {
   padding: clamp(28px, 7vw, 48px);
   border: 1px solid var(--color-border);
   border-radius: 28px;
-  background: linear-gradient(155deg, rgba(20, 36, 59, 0.98), rgba(16, 28, 50, 0.98));
-  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.42), 0 0 48px rgba(66, 232, 216, 0.045);
+  background: linear-gradient(
+    155deg,
+    rgba(20, 36, 59, 0.98),
+    rgba(16, 28, 50, 0.98)
+  );
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.42),
+    0 0 48px rgba(66, 232, 216, 0.045);
+}
+
+.screen {
+  min-height: 240px;
+  animation: screen-enter 220ms ease-out both;
+}
+
+.menu-screen {
+  text-align: center;
+}
+
+.menu-screen .eyebrow {
+  margin-inline: auto;
+}
+
+.menu-subtitle {
+  max-width: 380px;
+  margin: 18px auto 22px;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.menu-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 28px;
+  padding: 8px 12px;
+  border: 1px solid rgba(183, 243, 107, 0.24);
+  border-radius: 999px;
+  background: rgba(183, 243, 107, 0.06);
+  color: var(--color-highlight);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-highlight);
+  box-shadow: 0 0 10px rgba(183, 243, 107, 0.65);
+}
+
+.menu-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.menu-play {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 58px;
+  padding-inline: 22px;
+  font-size: 1.05rem;
+}
+
+.screen-heading {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 2.8rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.screen-heading:focus,
+#menu-heading:focus,
+.screen-heading--programmatic-focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 6px;
+  border-radius: 4px;
+}
+
+.screen-introduction,
+.placeholder-copy {
+  margin: 14px 0 24px;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.placeholder-copy {
+  min-height: 84px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: rgba(12, 25, 44, 0.55);
+}
+
+.difficulty-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.difficulty-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.difficulty-option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.difficulty-option-content {
+  display: grid;
+  min-height: 150px;
+  padding: 16px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: rgba(12, 25, 44, 0.72);
+  text-align: center;
+  place-content: center;
+  gap: 8px;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.difficulty-option-content strong {
+  color: var(--color-text);
+  font-size: 1.05rem;
+}
+
+.difficulty-option-content span {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.difficulty-option input:checked + .difficulty-option-content {
+  border-color: var(--color-accent);
+  background: rgba(66, 232, 216, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(66, 232, 216, 0.16);
+  transform: translateY(-2px);
+}
+
+.difficulty-option input:focus-visible + .difficulty-option-content {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.screen-actions,
+.result-actions,
+.game-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.screen-actions,
+.result-actions {
+  margin-top: 22px;
+}
+
+.result-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.result-actions .button {
+  flex: 1 1 150px;
+}
+
+.game-heading-row {
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+
+.game-heading-row .eyebrow {
+  margin-bottom: 8px;
+}
+
+.game-heading-row .button {
+  min-height: 42px;
+  padding-inline: 12px;
+  white-space: nowrap;
 }
 
 .game-card::before {
@@ -58,7 +272,13 @@ body {
   right: 9%;
   left: 9%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, var(--color-accent), var(--color-blue), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent),
+    var(--color-blue),
+    transparent
+  );
   content: "";
   opacity: 0.8;
   pointer-events: none;
@@ -127,7 +347,10 @@ select {
   background: var(--color-input);
   color: var(--color-text);
   font: inherit;
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 select:focus-visible {
@@ -176,7 +399,10 @@ input {
   background: var(--color-input);
   color: var(--color-text);
   font: inherit;
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 input::placeholder {
@@ -196,7 +422,11 @@ input:focus-visible {
   cursor: pointer;
   font: inherit;
   font-weight: 700;
-  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
 }
 
 .button:hover:not(:disabled) {
@@ -233,7 +463,10 @@ input:focus-visible {
   background: rgba(16, 28, 50, 0.9);
   color: var(--color-text);
   line-height: 1.4;
-  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
 }
 
 .feedback--low {
@@ -270,14 +503,22 @@ input:focus-visible {
 
 .result-panel--victory {
   border-color: rgba(66, 232, 216, 0.58);
-  background: linear-gradient(145deg, rgba(20, 77, 70, 0.68), var(--color-surface) 78%);
+  background: linear-gradient(
+    145deg,
+    rgba(20, 77, 70, 0.68),
+    var(--color-surface) 78%
+  );
   box-shadow: 0 12px 36px rgba(66, 232, 216, 0.11);
   color: #a9f6e2;
 }
 
 .result-panel--defeat {
   border-color: rgba(220, 143, 157, 0.5);
-  background: linear-gradient(145deg, rgba(93, 46, 60, 0.58), var(--color-surface) 78%);
+  background: linear-gradient(
+    145deg,
+    rgba(93, 46, 60, 0.58),
+    var(--color-surface) 78%
+  );
   box-shadow: 0 12px 36px rgba(220, 143, 157, 0.09);
   color: var(--color-danger);
   animation-name: defeat-enter;
@@ -447,6 +688,30 @@ input:focus-visible {
     padding: 16px;
   }
 
+  .game-card {
+    border-radius: 22px;
+  }
+
+  .difficulty-options {
+    grid-template-columns: 1fr;
+  }
+
+  .difficulty-option-content {
+    min-height: 104px;
+  }
+
+  .screen-actions,
+  .game-heading-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .screen-actions .button,
+  .game-heading-row .button,
+  .result-actions .button {
+    width: 100%;
+  }
+
   .game-status {
     grid-template-columns: 1fr;
   }
@@ -483,6 +748,18 @@ input:focus-visible {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation: none !important;
+  }
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

@@ -20,9 +20,33 @@ const resultAttempts = document.querySelector("#result-attempts");
 const resultRoundScore = document.querySelector("#result-round-score");
 const resultScoreBreakdown = document.querySelector("#result-score-breakdown");
 const resultRestartButton = document.querySelector("#result-restart-button");
+const changeDifficultyButton = document.querySelector("#change-difficulty-button");
+const resultMenuButton = document.querySelector("#result-menu-button");
 const latestRoundScoreDisplay = document.querySelector("#latest-round-score");
 const scoreBreakdownDisplay = document.querySelector("#score-breakdown");
 const sessionScoreDisplay = document.querySelector("#session-score");
+const mainMenuScreen = document.querySelector("#main-menu-screen");
+const difficultyScreen = document.querySelector("#difficulty-screen");
+const gameplayScreen = document.querySelector("#gameplay-screen");
+const statisticsScreen = document.querySelector("#statistics-screen");
+const settingsScreen = document.querySelector("#settings-screen");
+const menuHeading = document.querySelector("#menu-heading");
+const difficultyHeading = document.querySelector("#difficulty-heading");
+const gameHeading = document.querySelector("#game-heading");
+const statisticsHeading = document.querySelector("#statistics-heading");
+const settingsHeading = document.querySelector("#settings-heading");
+const menuPlayButton = document.querySelector("#menu-play-button");
+const menuStatsButton = document.querySelector("#menu-stats-button");
+const menuSettingsButton = document.querySelector("#menu-settings-button");
+const difficultyBackButton = document.querySelector("#difficulty-back-button");
+const startGameButton = document.querySelector("#start-game-button");
+const difficultyOptions = document.querySelectorAll('input[name="difficulty"]');
+const gameMenuButton = document.querySelector("#game-menu-button");
+const statisticsBackButton = document.querySelector("#statistics-back-button");
+const settingsBackButton = document.querySelector("#settings-back-button");
+const leaveGameDialog = document.querySelector("#leave-game-dialog");
+const cancelLeaveButton = document.querySelector("#cancel-leave-button");
+const confirmLeaveButton = document.querySelector("#confirm-leave-button");
 
 const difficulties = {
   easy: { name: "Easy", min: 1, max: 50, maxAttempts: 10, baseScore: 100 },
@@ -35,6 +59,74 @@ let attempts;
 let roundIsOver;
 let currentDifficulty;
 let sessionScore = 0;
+
+function showScreen(screen) {
+  const screens = [
+    mainMenuScreen,
+    difficultyScreen,
+    gameplayScreen,
+    statisticsScreen,
+    settingsScreen
+  ];
+
+  screens.forEach((item) => {
+    item.hidden = item !== screen;
+  });
+}
+
+function focusScreenHeading(screen) {
+  let heading;
+
+  if (screen === mainMenuScreen) {
+    heading = menuHeading;
+  } else if (screen === difficultyScreen) {
+    heading = difficultyHeading;
+  } else if (screen === gameplayScreen) {
+    heading = gameHeading;
+  } else if (screen === statisticsScreen) {
+    heading = statisticsHeading;
+  } else if (screen === settingsScreen) {
+    heading = settingsHeading;
+  }
+
+  if (heading) {
+    heading.classList.add("screen-heading--programmatic-focus");
+    heading.addEventListener("blur", () => {
+      heading.classList.remove("screen-heading--programmatic-focus");
+    }, { once: true });
+    heading.focus();
+  }
+}
+
+function openScreen(screen) {
+  showScreen(screen);
+  focusScreenHeading(screen);
+}
+
+function synchronizeDifficultyControls() {
+  const selectedOption = document.querySelector(
+    `input[name="difficulty"][value="${difficultySelect.value}"]`
+  );
+
+  if (selectedOption) {
+    selectedOption.checked = true;
+  }
+}
+
+function openMainMenu() {
+  openScreen(mainMenuScreen);
+  menuPlayButton.focus();
+  menuHeading.classList.remove("screen-heading--programmatic-focus");
+}
+
+function requestMainMenu() {
+  if (!roundIsOver && gameplayScreen.hidden === false) {
+    leaveGameDialog.showModal();
+    return;
+  }
+
+  openMainMenu();
+}
 
 function setFeedback(message, state) {
   feedback.textContent = message;
@@ -163,11 +255,49 @@ function handleGuess(event) {
 guessForm.addEventListener("submit", handleGuess);
 restartButton.addEventListener("click", () => startNewRound(true));
 resultRestartButton.addEventListener("click", () => startNewRound(true));
-difficultySelect.addEventListener("change", () => startNewRound(true));
+difficultySelect.addEventListener("change", () => {
+  synchronizeDifficultyControls();
+  startNewRound(true);
+});
+changeDifficultyButton.addEventListener("click", () => {
+  synchronizeDifficultyControls();
+  openScreen(difficultyScreen);
+});
+resultMenuButton.addEventListener("click", openMainMenu);
+menuPlayButton.addEventListener("click", () => {
+  synchronizeDifficultyControls();
+  openScreen(difficultyScreen);
+});
+menuStatsButton.addEventListener("click", () => openScreen(statisticsScreen));
+menuSettingsButton.addEventListener("click", () => openScreen(settingsScreen));
+difficultyBackButton.addEventListener("click", openMainMenu);
+statisticsBackButton.addEventListener("click", openMainMenu);
+settingsBackButton.addEventListener("click", openMainMenu);
+
+difficultyOptions.forEach((option) => {
+  option.addEventListener("change", () => {
+    difficultySelect.value = option.value;
+  });
+});
+
+startGameButton.addEventListener("click", () => {
+  const selectedDifficulty = document.querySelector(
+    'input[name="difficulty"]:checked'
+  );
+
+  if (selectedDifficulty) {
+    difficultySelect.value = selectedDifficulty.value;
+  }
+
+  showScreen(gameplayScreen);
+  startNewRound(true);
+});
+
+gameMenuButton.addEventListener("click", requestMainMenu);
+
 newSessionButton.addEventListener("click", () => {
   newSessionDialog.showModal();
 });
-// The embedded browser sends Escape as keydown without firing the native cancel event.
 newSessionDialog.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     event.preventDefault();
@@ -187,4 +317,20 @@ confirmNewSessionButton.addEventListener("click", () => {
   startNewRound(true);
 });
 
-startNewRound();
+cancelLeaveButton.addEventListener("click", () => {
+  leaveGameDialog.close();
+  gameMenuButton.focus();
+});
+confirmLeaveButton.addEventListener("click", () => {
+  leaveGameDialog.close();
+  openMainMenu();
+});
+leaveGameDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    leaveGameDialog.close();
+    gameMenuButton.focus();
+  }
+});
+
+openScreen(mainMenuScreen);
