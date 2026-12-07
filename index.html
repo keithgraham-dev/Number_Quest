@@ -158,11 +158,110 @@
       </div>
     </section>
 
-    <section id="statistics-screen" class="game-card screen" aria-labelledby="statistics-heading" hidden>
+    <section id="statistics-screen" class="game-card screen statistics-screen" aria-labelledby="statistics-heading" hidden>
       <p class="eyebrow">Records archive</p>
       <h2 id="statistics-heading" class="screen-heading" tabindex="-1">Statistics</h2>
-      <p class="placeholder-copy">Player statistics and personal records will be available in a future update.</p>
-      <button id="statistics-back-button" class="button button-secondary" type="button">Back to Main Menu</button>
+      <p id="stats-empty-state" class="statistics-empty" hidden>
+        No completed rounds yet. Finish a round to start building your lifetime record.
+      </p>
+
+      <section class="statistics-section" aria-labelledby="lifetime-heading">
+        <h3 id="lifetime-heading">Lifetime Overview</h3>
+        <dl class="statistics-grid">
+          <div class="statistic-card">
+            <dt>Completed rounds</dt>
+            <dd id="stat-completed-rounds">0</dd>
+          </div>
+          <div class="statistic-card">
+            <dt>Wins</dt>
+            <dd id="stat-wins">0</dd>
+          </div>
+          <div class="statistic-card">
+            <dt>Losses</dt>
+            <dd id="stat-losses">0</dd>
+          </div>
+          <div class="statistic-card">
+            <dt>Win rate</dt>
+            <dd id="stat-win-rate">—</dd>
+          </div>
+          <div class="statistic-card statistic-card-wide">
+            <dt>Total points earned</dt>
+            <dd id="stat-total-points">0</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="statistics-section" aria-labelledby="records-heading">
+        <h3 id="records-heading">Personal Records</h3>
+        <dl class="record-list">
+          <div>
+            <dt>Highest round score overall</dt>
+            <dd id="record-overall">No record yet</dd>
+          </div>
+          <div>
+            <dt>Easy</dt>
+            <dd id="record-easy">No record yet</dd>
+          </div>
+          <div>
+            <dt>Medium</dt>
+            <dd id="record-medium">No record yet</dd>
+          </div>
+          <div>
+            <dt>Hard</dt>
+            <dd id="record-hard">No record yet</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="statistics-section" aria-labelledby="difficulty-statistics-heading">
+        <h3 id="difficulty-statistics-heading">Difficulty Breakdown</h3>
+        <div class="statistics-table-wrap" tabindex="0" aria-label="Difficulty statistics table">
+          <table class="statistics-table">
+            <thead>
+              <tr>
+                <th scope="col">Difficulty</th>
+                <th scope="col">Rounds</th>
+                <th scope="col">Wins</th>
+                <th scope="col">Losses</th>
+                <th scope="col">Win rate</th>
+                <th scope="col">Highest</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Easy</th>
+                <td id="difficulty-easy-rounds">0</td>
+                <td id="difficulty-easy-wins">0</td>
+                <td id="difficulty-easy-losses">0</td>
+                <td id="difficulty-easy-win-rate">—</td>
+                <td id="difficulty-easy-highest">—</td>
+              </tr>
+              <tr>
+                <th scope="row">Medium</th>
+                <td id="difficulty-medium-rounds">0</td>
+                <td id="difficulty-medium-wins">0</td>
+                <td id="difficulty-medium-losses">0</td>
+                <td id="difficulty-medium-win-rate">—</td>
+                <td id="difficulty-medium-highest">—</td>
+              </tr>
+              <tr>
+                <th scope="row">Hard</th>
+                <td id="difficulty-hard-rounds">0</td>
+                <td id="difficulty-hard-wins">0</td>
+                <td id="difficulty-hard-losses">0</td>
+                <td id="difficulty-hard-win-rate">—</td>
+                <td id="difficulty-hard-highest">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p id="stats-storage-status" class="statistics-storage-status" role="status" aria-live="polite"></p>
+      <div class="statistics-actions">
+        <button id="statistics-back-button" class="button button-secondary" type="button">Back to Main Menu</button>
+        <button id="reset-statistics-button" class="button button-reset" type="button">Reset Lifetime Statistics</button>
+      </div>
     </section>
 
     <section id="settings-screen" class="game-card screen" aria-labelledby="settings-heading" hidden>
@@ -198,6 +297,21 @@
         </button>
         <button id="confirm-leave-button" class="button button-primary" type="button">
           Return to Menu
+        </button>
+      </div>
+    </dialog>
+
+    <dialog id="reset-statistics-dialog" class="confirm-dialog" aria-labelledby="reset-statistics-heading" aria-describedby="reset-statistics-description">
+      <h2 id="reset-statistics-heading">Reset lifetime statistics?</h2>
+      <p id="reset-statistics-description">
+        Lifetime statistics and personal records will be permanently reset on this browser. Your current round and session score will not change.
+      </p>
+      <div class="dialog-actions">
+        <button id="cancel-statistics-reset" class="button button-secondary" type="button" autofocus>
+          Keep Statistics
+        </button>
+        <button id="confirm-statistics-reset" class="button button-reset" type="button">
+          Reset Statistics
         </button>
       </div>
     </dialog>

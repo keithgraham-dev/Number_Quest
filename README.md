@@ -8,10 +8,10 @@ Open `index.html` in a modern web browser. No installation or build step is need
 
 ## Game screens
 
-The page opens on the Main Menu. **Play** opens Difficulty Selection, while
-**Statistics** and **Settings** open clearly marked placeholders. Starting a game
-opens the gameplay screen, and completed rounds offer Play Again, Change
-Difficulty, and Main Menu actions.
+The page opens on the Main Menu. **Play** opens Difficulty Selection,
+**Statistics** opens the lifetime dashboard, and **Settings** is a placeholder.
+Starting a game opens the gameplay screen, and completed rounds offer Play Again,
+Change Difficulty, and Main Menu actions.
 
 ## How to play
 
@@ -40,6 +40,16 @@ or changing difficulty preserves the session score and latest completed round.
 Confirming **New Session** resets the session score and clears the latest-round
 display until the next round ends.
 
+## Lifetime statistics
+
+Completed wins and losses update the Statistics dashboard, which includes
+overall and per-difficulty results, win rates, total points, and highest
+single-round scores. Statistics are saved in this browser using `localStorage`;
+they are not uploaded or synchronized between devices. Use **Reset Lifetime
+Statistics** on the dashboard to permanently clear those records after
+confirmation. This does not reset the current session score or change an active
+round.
+
 | Difficulty | Base score |
 | --- | ---: |
 | Easy | 100 |
@@ -50,4 +60,5 @@ display until the next round ends.
 
 - `index.html` contains the game structure and controls.
 - `css/style.css` contains the responsive layout and visual styling.
-- `js/script.js` generates the secret number, validates guesses, and manages rounds.
+- `js/script.js` generates the secret number, validates guesses, manages rounds,
+  and records browser-local statistics.

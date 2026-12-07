@@ -47,6 +47,20 @@ const settingsBackButton = document.querySelector("#settings-back-button");
 const leaveGameDialog = document.querySelector("#leave-game-dialog");
 const cancelLeaveButton = document.querySelector("#cancel-leave-button");
 const confirmLeaveButton = document.querySelector("#confirm-leave-button");
+const statsEmptyState = document.querySelector("#stats-empty-state");
+const statsStorageStatus = document.querySelector("#stats-storage-status");
+const resetStatisticsButton = document.querySelector("#reset-statistics-button");
+const resetStatisticsDialog = document.querySelector("#reset-statistics-dialog");
+const cancelStatisticsResetButton = document.querySelector("#cancel-statistics-reset");
+const confirmStatisticsResetButton = document.querySelector("#confirm-statistics-reset");
+const statisticsElements = {
+  completedRounds: document.querySelector("#stat-completed-rounds"),
+  wins: document.querySelector("#stat-wins"),
+  losses: document.querySelector("#stat-losses"),
+  winRate: document.querySelector("#stat-win-rate"),
+  totalPoints: document.querySelector("#stat-total-points"),
+  overallRecord: document.querySelector("#record-overall")
+};
 
 const difficulties = {
   easy: { name: "Easy", min: 1, max: 50, maxAttempts: 10, baseScore: 100 },
@@ -59,6 +73,223 @@ let attempts;
 let roundIsOver;
 let currentDifficulty;
 let sessionScore = 0;
+let lifetimeStatistics;
+let statisticsStorageMessage = "Lifetime statistics are saved in this browser.";
+
+const STATISTICS_STORAGE_KEY = "numberQuest.lifetimeStatistics";
+const STATISTICS_VERSION = 1;
+
+function createEmptyStatistics() {
+  const difficultyStatistics = {};
+
+  Object.keys(difficulties).forEach((key) => {
+    difficultyStatistics[key] = {
+      completedRounds: 0,
+      wins: 0,
+      losses: 0,
+      highestRoundScore: 0
+    };
+  });
+
+  return {
+    version: STATISTICS_VERSION,
+    overall: {
+      completedRounds: 0,
+      wins: 0,
+      losses: 0,
+      highestRoundScore: 0,
+      totalPoints: 0
+    },
+    difficulties: difficultyStatistics
+  };
+}
+
+function isNonNegativeInteger(value) {
+  return Number.isSafeInteger(value) && value >= 0;
+}
+
+function isValidStatistics(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data) ||
+      data.version !== STATISTICS_VERSION || !data.overall ||
+      !data.difficulties) {
+    return false;
+  }
+
+  const overall = data.overall;
+  const overallFields = [
+    overall.completedRounds,
+    overall.wins,
+    overall.losses,
+    overall.highestRoundScore,
+    overall.totalPoints
+  ];
+
+  if (!overallFields.every(isNonNegativeInteger) ||
+      overall.completedRounds !== overall.wins + overall.losses) {
+    return false;
+  }
+
+  let completedRounds = 0;
+  let wins = 0;
+  let losses = 0;
+  let highestRoundScore = 0;
+  let minimumTotalPoints = 0;
+  let maximumTotalPoints = 0;
+
+  for (const key of Object.keys(difficulties)) {
+    const stats = data.difficulties[key];
+    const difficulty = difficulties[key];
+
+    if (!stats || typeof stats !== "object" || Array.isArray(stats) ||
+        !isNonNegativeInteger(stats.completedRounds) ||
+        !isNonNegativeInteger(stats.wins) ||
+        !isNonNegativeInteger(stats.losses) ||
+        !isNonNegativeInteger(stats.highestRoundScore) ||
+        stats.completedRounds !== stats.wins + stats.losses) {
+      return false;
+    }
+
+    const maximumScore = difficulty.baseScore +
+      Math.round((difficulty.maxAttempts - 1) * difficulty.baseScore * 0.1);
+
+    if (stats.highestRoundScore > maximumScore ||
+        (stats.wins === 0 && stats.highestRoundScore !== 0) ||
+        (stats.wins > 0 && stats.highestRoundScore < difficulty.baseScore)) {
+      return false;
+    }
+
+    completedRounds += stats.completedRounds;
+    wins += stats.wins;
+    losses += stats.losses;
+    highestRoundScore = Math.max(highestRoundScore, stats.highestRoundScore);
+    minimumTotalPoints += stats.highestRoundScore;
+    maximumTotalPoints += stats.wins * maximumScore;
+  }
+
+  if (![completedRounds, wins, losses, highestRoundScore,
+    minimumTotalPoints, maximumTotalPoints].every(Number.isSafeInteger)) {
+    return false;
+  }
+
+  return overall.completedRounds === completedRounds &&
+    overall.wins === wins &&
+    overall.losses === losses &&
+    overall.highestRoundScore === highestRoundScore &&
+    overall.totalPoints >= minimumTotalPoints &&
+    overall.totalPoints <= maximumTotalPoints;
+}
+
+function loadLifetimeStatistics() {
+  let storedValue;
+
+  try {
+    storedValue = window.localStorage.getItem(STATISTICS_STORAGE_KEY);
+  } catch {
+    statisticsStorageMessage =
+      "Browser storage is unavailable or unreadable. Statistics will last only until this page is closed.";
+    return createEmptyStatistics();
+  }
+
+  if (storedValue === null) {
+    return createEmptyStatistics();
+  }
+
+  let parsedValue;
+
+  try {
+    parsedValue = JSON.parse(storedValue);
+  } catch {
+    statisticsStorageMessage =
+      "Saved lifetime statistics were malformed. A fresh set is being used.";
+    return createEmptyStatistics();
+  }
+
+  if (isValidStatistics(parsedValue)) {
+    return parsedValue;
+  }
+
+  statisticsStorageMessage =
+    "Saved lifetime statistics were invalid. A fresh set is being used.";
+  return createEmptyStatistics();
+}
+
+function saveLifetimeStatistics() {
+  try {
+    window.localStorage.setItem(
+      STATISTICS_STORAGE_KEY,
+      JSON.stringify(lifetimeStatistics)
+    );
+    statisticsStorageMessage = "Lifetime statistics are saved in this browser.";
+    return true;
+  } catch {
+    statisticsStorageMessage =
+      "Could not save lifetime statistics. They remain available for this page only.";
+    return false;
+  }
+}
+
+function formatWinRate(wins, completedRounds) {
+  if (completedRounds === 0) {
+    return "—";
+  }
+
+  return `${((wins / completedRounds) * 100).toFixed(1)}%`;
+}
+
+function renderStatistics() {
+  const overall = lifetimeStatistics.overall;
+  statisticsElements.completedRounds.textContent = overall.completedRounds;
+  statisticsElements.wins.textContent = overall.wins;
+  statisticsElements.losses.textContent = overall.losses;
+  statisticsElements.winRate.textContent =
+    formatWinRate(overall.wins, overall.completedRounds);
+  statisticsElements.totalPoints.textContent = overall.totalPoints;
+  statisticsElements.overallRecord.textContent = overall.wins > 0
+    ? `${overall.highestRoundScore} points`
+    : "No record yet";
+  statsEmptyState.hidden = overall.completedRounds !== 0;
+  statsStorageStatus.textContent = statisticsStorageMessage;
+
+  Object.keys(difficulties).forEach((key) => {
+    const stats = lifetimeStatistics.difficulties[key];
+    const prefix = `difficulty-${key}`;
+
+    document.querySelector(`#${prefix}-rounds`).textContent = stats.completedRounds;
+    document.querySelector(`#${prefix}-wins`).textContent = stats.wins;
+    document.querySelector(`#${prefix}-losses`).textContent = stats.losses;
+    document.querySelector(`#${prefix}-win-rate`).textContent =
+      formatWinRate(stats.wins, stats.completedRounds);
+    document.querySelector(`#${prefix}-highest`).textContent =
+      stats.wins > 0 ? `${stats.highestRoundScore} points` : "—";
+    document.querySelector(`#record-${key}`).textContent =
+      stats.wins > 0 ? `${stats.highestRoundScore} points` : "No record yet";
+  });
+}
+
+function recordCompletedRound(difficultyKey, won, roundScore) {
+  const overall = lifetimeStatistics.overall;
+  const difficultyStats = lifetimeStatistics.difficulties[difficultyKey];
+
+  overall.completedRounds += 1;
+  difficultyStats.completedRounds += 1;
+
+  if (won) {
+    overall.wins += 1;
+    difficultyStats.wins += 1;
+    overall.totalPoints += roundScore;
+    overall.highestRoundScore = Math.max(overall.highestRoundScore, roundScore);
+    difficultyStats.highestRoundScore = Math.max(
+      difficultyStats.highestRoundScore,
+      roundScore
+    );
+  } else {
+    overall.losses += 1;
+    difficultyStats.losses += 1;
+  }
+
+  saveLifetimeStatistics();
+  renderStatistics();
+}
 
 function showScreen(screen) {
   const screens = [
@@ -101,6 +332,10 @@ function focusScreenHeading(screen) {
 function openScreen(screen) {
   showScreen(screen);
   focusScreenHeading(screen);
+
+  if (screen === statisticsScreen) {
+    renderStatistics();
+  }
 }
 
 function synchronizeDifficultyControls() {
@@ -197,6 +432,7 @@ function endRound(won) {
     `Base points: ${baseScore} + Efficiency bonus: ${efficiencyBonus} = ${roundScore} points.`;
   resultRestartButton.textContent = won ? "Play again" : "Try again";
   resultPanel.hidden = false;
+  recordCompletedRound(difficultySelect.value, won, roundScore);
   resultHeading.focus();
 }
 
@@ -331,6 +567,31 @@ leaveGameDialog.addEventListener("keydown", (event) => {
     leaveGameDialog.close();
     gameMenuButton.focus();
   }
+});
+
+lifetimeStatistics = loadLifetimeStatistics();
+renderStatistics();
+
+resetStatisticsButton.addEventListener("click", () => {
+  resetStatisticsDialog.showModal();
+});
+resetStatisticsDialog.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    event.preventDefault();
+    resetStatisticsDialog.close();
+    resetStatisticsButton.focus();
+  }
+});
+cancelStatisticsResetButton.addEventListener("click", () => {
+  resetStatisticsDialog.close();
+  resetStatisticsButton.focus();
+});
+confirmStatisticsResetButton.addEventListener("click", () => {
+  lifetimeStatistics = createEmptyStatistics();
+  saveLifetimeStatistics();
+  renderStatistics();
+  resetStatisticsDialog.close();
+  resetStatisticsButton.focus();
 });
 
 openScreen(mainMenuScreen);
