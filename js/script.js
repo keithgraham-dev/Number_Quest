@@ -83,6 +83,253 @@ let statisticsStorageMessage = "Lifetime statistics are saved in this browser.";
 const STATISTICS_STORAGE_KEY = "numberQuest.lifetimeStatistics";
 const STATISTICS_VERSION = 1;
 
+function createSoundEffectsController(toggle, slider) {
+  const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  const maxOutputGain = 0.65;
+  const patterns = {
+    navigation: [
+      { offset: 0, frequency: 659.25, endFrequency: 783.99, duration: 0.07, level: 0.12, waveform: "sine" }
+    ],
+    roundStart: [
+      { offset: 0, frequency: 392, duration: 0.1, level: 0.14, waveform: "triangle" },
+      { offset: 0.1, frequency: 523.25, duration: 0.12, level: 0.14, waveform: "triangle" }
+    ],
+    higher: [
+      { offset: 0, frequency: 349.23, endFrequency: 466.16, duration: 0.16, level: 0.18, waveform: "sine" }
+    ],
+    lower: [
+      { offset: 0, frequency: 466.16, endFrequency: 349.23, duration: 0.16, level: 0.18, waveform: "sine" }
+    ],
+    victory: [
+      { offset: 0, frequency: 523.25, duration: 0.15, level: 0.16, waveform: "triangle" },
+      { offset: 0.12, frequency: 659.25, duration: 0.15, level: 0.16, waveform: "triangle" },
+      { offset: 0.24, frequency: 783.99, duration: 0.18, level: 0.16, waveform: "triangle" }
+    ],
+    defeat: [
+      { offset: 0, frequency: 392, duration: 0.16, level: 0.12, waveform: "sine" },
+      { offset: 0.14, frequency: 329.63, duration: 0.16, level: 0.12, waveform: "sine" },
+      { offset: 0.28, frequency: 261.63, duration: 0.2, level: 0.12, waveform: "sine" }
+    ]
+  };
+
+  let audioContext;
+  let masterGain;
+  let audioUnavailable = false;
+  let warningReported = false;
+  let resumePromise;
+  const activeVoices = new Map();
+
+  function reportAudioFailure(message, error) {
+    if (warningReported) {
+      return;
+    }
+
+    warningReported = true;
+    if (error) {
+      console.warn(message, error);
+    } else {
+      console.warn(message);
+    }
+  }
+
+  function getOutputGain() {
+    const volume = Number(slider.value);
+    if (!toggle.checked || !Number.isFinite(volume) || volume <= 0) {
+      return 0;
+    }
+
+    return Math.min(volume, 100) / 100 * maxOutputGain;
+  }
+
+  function getAudioContext() {
+    if (audioUnavailable) {
+      return null;
+    }
+
+    if (audioContext) {
+      return audioContext;
+    }
+
+    if (!AudioContextConstructor) {
+      audioUnavailable = true;
+      reportAudioFailure("Web Audio API is unavailable; sound effects are disabled.");
+      return null;
+    }
+
+    try {
+      const context = new AudioContextConstructor();
+      const gain = context.createGain();
+      gain.gain.value = getOutputGain();
+      gain.connect(context.destination);
+      audioContext = context;
+      masterGain = gain;
+      return audioContext;
+    } catch (error) {
+      audioUnavailable = true;
+      reportAudioFailure("Unable to initialize Number Quest sound effects.", error);
+      return null;
+    }
+  }
+
+  function updateMasterGain() {
+    if (!audioContext || !masterGain) {
+      return;
+    }
+
+    try {
+      const now = audioContext.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(getOutputGain(), now, 0.02);
+    } catch (error) {
+      reportAudioFailure("Unable to update Number Quest sound volume.", error);
+    }
+  }
+
+  function stopActiveVoices() {
+    if (!audioContext) {
+      return;
+    }
+
+    const now = audioContext.currentTime;
+    activeVoices.forEach((gain, oscillator) => {
+      try {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0.0001, now, 0.008);
+        oscillator.stop(now + 0.04);
+      } catch (error) {
+        reportAudioFailure("Unable to stop a Number Quest sound effect.", error);
+      }
+    });
+  }
+
+  function resumeAudioContext() {
+    if (audioContext.state === "running") {
+      return Promise.resolve(true);
+    }
+
+    if (resumePromise) {
+      return resumePromise;
+    }
+
+    try {
+      resumePromise = audioContext.resume().then(
+        () => {
+          const isRunning = audioContext.state === "running";
+          resumePromise = null;
+          if (!isRunning) {
+            reportAudioFailure("Number Quest audio did not resume.");
+          }
+          return isRunning;
+        },
+        (error) => {
+          resumePromise = null;
+          reportAudioFailure("Unable to resume Number Quest audio.", error);
+          return false;
+        }
+      );
+    } catch (error) {
+      reportAudioFailure("Unable to resume Number Quest audio.", error);
+      return Promise.resolve(false);
+    }
+
+    return resumePromise;
+  }
+
+  function scheduleTone(context, note, startTime) {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const endTime = startTime + note.duration;
+    const attackTime = Math.min(0.012, note.duration / 3);
+
+    oscillator.type = note.waveform;
+    oscillator.frequency.setValueAtTime(note.frequency, startTime);
+    if (note.endFrequency) {
+      oscillator.frequency.exponentialRampToValueAtTime(note.endFrequency, endTime);
+    }
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.exponentialRampToValueAtTime(note.level, startTime + attackTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+    oscillator.connect(gain);
+    gain.connect(masterGain);
+    activeVoices.set(oscillator, gain);
+    oscillator.onended = () => {
+      activeVoices.delete(oscillator);
+      oscillator.disconnect();
+      gain.disconnect();
+    };
+
+    oscillator.start(startTime);
+    oscillator.stop(endTime + 0.02);
+  }
+
+  function schedulePattern(effect) {
+    const pattern = patterns[effect];
+    if (!pattern) {
+      reportAudioFailure(`Unknown Number Quest sound effect: ${effect}.`);
+      return;
+    }
+
+    stopActiveVoices();
+    const startTime = audioContext.currentTime + 0.01;
+
+    try {
+      pattern.forEach((note) => {
+        scheduleTone(audioContext, note, startTime + note.offset);
+      });
+    } catch (error) {
+      stopActiveVoices();
+      reportAudioFailure("Unable to play a Number Quest sound effect.", error);
+    }
+  }
+
+  function play(effect) {
+    if (!patterns[effect]) {
+      reportAudioFailure(`Unknown Number Quest sound effect: ${effect}.`);
+      return;
+    }
+
+    if (getOutputGain() === 0) {
+      return;
+    }
+
+    const context = getAudioContext();
+    if (!context) {
+      return;
+    }
+
+    updateMasterGain();
+    if (context.state === "running") {
+      schedulePattern(effect);
+      return;
+    }
+
+    resumeAudioContext().then((isRunning) => {
+      if (!isRunning || getOutputGain() === 0) {
+        return;
+      }
+
+      updateMasterGain();
+      schedulePattern(effect);
+    });
+  }
+
+  function updateSettings() {
+    if (!audioContext || !masterGain) {
+      return;
+    }
+
+    updateMasterGain();
+    if (getOutputGain() === 0) {
+      stopActiveVoices();
+    }
+  }
+
+  return { play, updateSettings };
+}
+
+const gameAudio = createSoundEffectsController(soundEffectsToggle, volumeSlider);
+
 function createEmptyStatistics() {
   const difficultyStatistics = {};
 
@@ -356,12 +603,14 @@ function openMainMenu() {
   openScreen(mainMenuScreen);
   menuPlayButton.focus();
   menuHeading.classList.remove("screen-heading--programmatic-focus");
+  gameAudio.play("navigation");
 }
 
 function updateVolumeAvailability() {
   const isSoundEnabled = soundEffectsToggle.checked;
   volumeSlider.disabled = !isSoundEnabled;
   volumeControl.classList.toggle("volume-control--inactive", !isSoundEnabled);
+  gameAudio.updateSettings();
 }
 
 function requestMainMenu() {
@@ -405,6 +654,8 @@ function startNewRound(shouldFocusGuess = false) {
   if (shouldFocusGuess) {
     guessInput.focus();
   }
+
+  gameAudio.play("roundStart");
 }
 
 function endRound(won) {
@@ -446,6 +697,7 @@ function endRound(won) {
   resultRestartButton.textContent = won ? "Play again" : "Try again";
   resultPanel.hidden = false;
   recordCompletedRound(difficultySelect.value, won, roundScore);
+  gameAudio.play(won ? "victory" : "defeat");
   resultHeading.focus();
 }
 
@@ -498,8 +750,10 @@ function handleGuess(event) {
     endRound(false);
   } else if (guess > secretNumber) {
     setFeedback("Too high! Try again.", "high");
+    gameAudio.play("lower");
   } else {
     setFeedback("Too low! Try again.", "low");
+    gameAudio.play("higher");
   }
 }
 
@@ -511,22 +765,31 @@ difficultySelect.addEventListener("change", () => {
   startNewRound(true);
 });
 changeDifficultyButton.addEventListener("click", () => {
+  gameAudio.play("navigation");
   synchronizeDifficultyControls();
   openScreen(difficultyScreen);
 });
 resultMenuButton.addEventListener("click", openMainMenu);
 menuPlayButton.addEventListener("click", () => {
+  gameAudio.play("navigation");
   synchronizeDifficultyControls();
   openScreen(difficultyScreen);
 });
-menuStatsButton.addEventListener("click", () => openScreen(statisticsScreen));
-menuSettingsButton.addEventListener("click", () => openScreen(settingsScreen));
+menuStatsButton.addEventListener("click", () => {
+  gameAudio.play("navigation");
+  openScreen(statisticsScreen);
+});
+menuSettingsButton.addEventListener("click", () => {
+  gameAudio.play("navigation");
+  openScreen(settingsScreen);
+});
 difficultyBackButton.addEventListener("click", openMainMenu);
 statisticsBackButton.addEventListener("click", openMainMenu);
 settingsBackButton.addEventListener("click", openMainMenu);
 soundEffectsToggle.addEventListener("change", updateVolumeAvailability);
 volumeSlider.addEventListener("input", () => {
   volumeValue.textContent = `${volumeSlider.value}%`;
+  gameAudio.updateSettings();
 });
 
 difficultyOptions.forEach((option) => {

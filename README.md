@@ -18,8 +18,11 @@ rounds offer Play Again, Change Difficulty, and Main Menu actions.
 The Settings screen provides a Sound Effects master toggle and a volume slider
 from 0% to 100%, initially set to ON and 60%. The displayed volume updates as
 the slider moves, and the slider is disabled while sound effects are turned off.
-These are interface-only values for this stage: audio playback and saving
-settings are planned for subsequent stages.
+The native Web Audio API generates restrained cues for higher/lower guesses,
+round starts, victories, defeats, and key screen navigation. Turning sound off
+silences cues without changing the selected volume, and setting volume to 0%
+mutes them. Sound settings are temporary and reset when the page is reloaded;
+persisting them is planned for Phase 3C Stage 3.
 
 ## How to play
 
