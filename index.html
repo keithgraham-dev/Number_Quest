@@ -87,9 +87,18 @@
       </div>
 
       <div class="game-status">
-        <p id="current-difficulty">Difficulty: Easy</p>
-        <p id="attempts">Attempts: 0 / 10</p>
-        <p id="remaining-attempts">Remaining attempts: 10</p>
+        <p id="current-difficulty">
+          <span class="game-status-label">Difficulty</span>
+          <span class="game-status-value">Easy</span>
+        </p>
+        <p id="attempts">
+          <span class="game-status-label">Attempts</span>
+          <span class="game-status-value">0 / 10</span>
+        </p>
+        <p id="remaining-attempts">
+          <span class="game-status-label">Remaining attempts</span>
+          <span class="game-status-value">10</span>
+        </p>
       </div>
 
       <form id="guess-form" novalidate>
@@ -267,7 +276,45 @@
     <section id="settings-screen" class="game-card screen" aria-labelledby="settings-heading" hidden>
       <p class="eyebrow">System preferences</p>
       <h2 id="settings-heading" class="screen-heading" tabindex="-1">Settings</h2>
-      <p class="placeholder-copy">Sound and gameplay preferences will be available in a future update.</p>
+      <p class="screen-introduction settings-introduction">
+        Adjust the sound effects options. Audio playback and saved preferences are planned for a later stage.
+      </p>
+
+      <section class="settings-panel" aria-labelledby="sound-settings-heading">
+        <h3 id="sound-settings-heading">Sound Effects</h3>
+        <p class="settings-description">
+          Control the sound effects level when audio is added to the game.
+        </p>
+
+        <label class="setting-toggle">
+          <span class="setting-label">Sound Effects</span>
+          <input
+            id="sound-effects-toggle"
+            class="setting-switch"
+            type="checkbox"
+            role="switch"
+            checked
+          >
+        </label>
+
+        <div id="volume-control" class="volume-control">
+          <div class="volume-heading">
+            <label for="volume-level">Volume</label>
+            <output id="volume-value" for="volume-level">60%</output>
+          </div>
+          <input
+            id="volume-level"
+            name="volume"
+            type="range"
+            min="0"
+            max="100"
+            value="60"
+            aria-describedby="volume-help"
+          >
+          <p id="volume-help" class="field-help">Choose a level from 0% to 100%.</p>
+        </div>
+      </section>
+
       <button id="settings-back-button" class="button button-secondary" type="button">Back to Main Menu</button>
     </section>
 

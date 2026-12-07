@@ -44,6 +44,10 @@ const difficultyOptions = document.querySelectorAll('input[name="difficulty"]');
 const gameMenuButton = document.querySelector("#game-menu-button");
 const statisticsBackButton = document.querySelector("#statistics-back-button");
 const settingsBackButton = document.querySelector("#settings-back-button");
+const soundEffectsToggle = document.querySelector("#sound-effects-toggle");
+const volumeControl = document.querySelector("#volume-control");
+const volumeSlider = document.querySelector("#volume-level");
+const volumeValue = document.querySelector("#volume-value");
 const leaveGameDialog = document.querySelector("#leave-game-dialog");
 const cancelLeaveButton = document.querySelector("#cancel-leave-button");
 const confirmLeaveButton = document.querySelector("#confirm-leave-button");
@@ -354,6 +358,12 @@ function openMainMenu() {
   menuHeading.classList.remove("screen-heading--programmatic-focus");
 }
 
+function updateVolumeAvailability() {
+  const isSoundEnabled = soundEffectsToggle.checked;
+  volumeSlider.disabled = !isSoundEnabled;
+  volumeControl.classList.toggle("volume-control--inactive", !isSoundEnabled);
+}
+
 function requestMainMenu() {
   if (!roundIsOver && gameplayScreen.hidden === false) {
     leaveGameDialog.showModal();
@@ -384,9 +394,12 @@ function startNewRound(shouldFocusGuess = false) {
   guessInput.min = currentDifficulty.min;
   guessInput.max = currentDifficulty.max;
   guessInput.placeholder = `Enter ${currentDifficulty.min}–${currentDifficulty.max}`;
-  currentDifficultyDisplay.textContent = `Difficulty: ${currentDifficulty.name}`;
-  attemptsDisplay.textContent = `Attempts: 0 / ${currentDifficulty.maxAttempts}`;
-  remainingAttemptsDisplay.textContent = `Remaining attempts: ${currentDifficulty.maxAttempts}`;
+  currentDifficultyDisplay.querySelector(".game-status-value").textContent =
+    currentDifficulty.name;
+  attemptsDisplay.querySelector(".game-status-value").textContent =
+    `0 / ${currentDifficulty.maxAttempts}`;
+  remainingAttemptsDisplay.querySelector(".game-status-value").textContent =
+    currentDifficulty.maxAttempts;
   setFeedback(`Guess a number from ${currentDifficulty.min} to ${currentDifficulty.max}.`, "neutral");
 
   if (shouldFocusGuess) {
@@ -474,8 +487,10 @@ function handleGuess(event) {
   guessInput.value = "";
   attempts += 1;
   const remainingAttempts = currentDifficulty.maxAttempts - attempts;
-  attemptsDisplay.textContent = `Attempts: ${attempts} / ${currentDifficulty.maxAttempts}`;
-  remainingAttemptsDisplay.textContent = `Remaining attempts: ${remainingAttempts}`;
+  attemptsDisplay.querySelector(".game-status-value").textContent =
+    `${attempts} / ${currentDifficulty.maxAttempts}`;
+  remainingAttemptsDisplay.querySelector(".game-status-value").textContent =
+    remainingAttempts;
 
   if (guess === secretNumber) {
     endRound(true);
@@ -509,6 +524,10 @@ menuSettingsButton.addEventListener("click", () => openScreen(settingsScreen));
 difficultyBackButton.addEventListener("click", openMainMenu);
 statisticsBackButton.addEventListener("click", openMainMenu);
 settingsBackButton.addEventListener("click", openMainMenu);
+soundEffectsToggle.addEventListener("change", updateVolumeAvailability);
+volumeSlider.addEventListener("input", () => {
+  volumeValue.textContent = `${volumeSlider.value}%`;
+});
 
 difficultyOptions.forEach((option) => {
   option.addEventListener("change", () => {
@@ -571,6 +590,7 @@ leaveGameDialog.addEventListener("keydown", (event) => {
 
 lifetimeStatistics = loadLifetimeStatistics();
 renderStatistics();
+updateVolumeAvailability();
 
 resetStatisticsButton.addEventListener("click", () => {
   resetStatisticsDialog.showModal();

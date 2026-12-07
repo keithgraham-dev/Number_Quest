@@ -9,9 +9,17 @@ Open `index.html` in a modern web browser. No installation or build step is need
 ## Game screens
 
 The page opens on the Main Menu. **Play** opens Difficulty Selection,
-**Statistics** opens the lifetime dashboard, and **Settings** is a placeholder.
-Starting a game opens the gameplay screen, and completed rounds offer Play Again,
-Change Difficulty, and Main Menu actions.
+**Statistics** opens the lifetime dashboard, and **Settings** opens the sound
+effects controls. Starting a game opens the gameplay screen, and completed
+rounds offer Play Again, Change Difficulty, and Main Menu actions.
+
+## Settings
+
+The Settings screen provides a Sound Effects master toggle and a volume slider
+from 0% to 100%, initially set to ON and 60%. The displayed volume updates as
+the slider moves, and the slider is disabled while sound effects are turned off.
+These are interface-only values for this stage: audio playback and saving
+settings are planned for subsequent stages.
 
 ## How to play
 
