@@ -277,7 +277,7 @@
       <p class="eyebrow">System preferences</p>
       <h2 id="settings-heading" class="screen-heading" tabindex="-1">Settings</h2>
       <p class="screen-introduction settings-introduction">
-        Adjust the sound effects options. Sound preferences are temporary and will reset when you reload the game.
+        Adjust the sound effects options. Preferences are saved in this browser when storage is available.
       </p>
 
       <section class="settings-panel" aria-labelledby="sound-settings-heading">
@@ -313,6 +313,13 @@
           >
           <p id="volume-help" class="field-help">Choose a level from 0% to 100%.</p>
         </div>
+        <p
+          id="audio-settings-storage-status"
+          class="field-help"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
       </section>
 
       <button id="settings-back-button" class="button button-secondary" type="button">Back to Main Menu</button>

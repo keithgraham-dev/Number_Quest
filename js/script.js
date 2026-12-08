@@ -48,6 +48,7 @@ const soundEffectsToggle = document.querySelector("#sound-effects-toggle");
 const volumeControl = document.querySelector("#volume-control");
 const volumeSlider = document.querySelector("#volume-level");
 const volumeValue = document.querySelector("#volume-value");
+const audioSettingsStorageStatus = document.querySelector("#audio-settings-storage-status");
 const leaveGameDialog = document.querySelector("#leave-game-dialog");
 const cancelLeaveButton = document.querySelector("#cancel-leave-button");
 const confirmLeaveButton = document.querySelector("#confirm-leave-button");
@@ -82,6 +83,98 @@ let statisticsStorageMessage = "Lifetime statistics are saved in this browser.";
 
 const STATISTICS_STORAGE_KEY = "numberQuest.lifetimeStatistics";
 const STATISTICS_VERSION = 1;
+const AUDIO_SETTINGS_STORAGE_KEY = "numberQuest.audioSettings";
+const DEFAULT_AUDIO_SETTINGS = { soundEnabled: true, volume: 60 };
+
+let audioSettingsStorageAvailable = true;
+
+function isValidAudioSettings(data) {
+  return data !== null &&
+    typeof data === "object" &&
+    !Array.isArray(data) &&
+    typeof data.soundEnabled === "boolean" &&
+    Number.isFinite(data.volume) &&
+    Number.isInteger(data.volume) &&
+    data.volume >= 0 &&
+    data.volume <= 100;
+}
+
+function setAudioSettingsStorageMessage(message) {
+  audioSettingsStorageStatus.textContent = message;
+  audioSettingsStorageStatus.hidden = message === "";
+}
+
+function loadAudioSettings() {
+  let storedValue;
+  try {
+    storedValue = window.localStorage.getItem(AUDIO_SETTINGS_STORAGE_KEY);
+  } catch {
+    audioSettingsStorageAvailable = false;
+    setAudioSettingsStorageMessage(
+      "Browser storage is unavailable. Sound settings apply for this page only."
+    );
+    return { ...DEFAULT_AUDIO_SETTINGS };
+  }
+
+  if (storedValue === null) {
+    return { ...DEFAULT_AUDIO_SETTINGS };
+  }
+
+  let parsedValue;
+  try {
+    parsedValue = JSON.parse(storedValue);
+  } catch {
+    setAudioSettingsStorageMessage(
+      "Saved sound settings were malformed. Default settings are being used."
+    );
+    return { ...DEFAULT_AUDIO_SETTINGS };
+  }
+
+  if (isValidAudioSettings(parsedValue)) {
+    return parsedValue;
+  }
+
+  setAudioSettingsStorageMessage(
+    "Saved sound settings were invalid. Default settings are being used."
+  );
+  return { ...DEFAULT_AUDIO_SETTINGS };
+}
+
+function saveAudioSettings() {
+  if (!audioSettingsStorageAvailable) {
+    return;
+  }
+
+  const settings = {
+    soundEnabled: soundEffectsToggle.checked,
+    volume: Number(volumeSlider.value)
+  };
+
+  if (!isValidAudioSettings(settings)) {
+    setAudioSettingsStorageMessage(
+      "Sound settings could not be saved because their values are invalid."
+    );
+    return;
+  }
+
+  try {
+    window.localStorage.setItem(
+      AUDIO_SETTINGS_STORAGE_KEY,
+      JSON.stringify(settings)
+    );
+    setAudioSettingsStorageMessage("");
+  } catch {
+    audioSettingsStorageAvailable = false;
+    setAudioSettingsStorageMessage(
+      "Could not save sound settings. Changes apply for this page only."
+    );
+  }
+}
+
+const initialAudioSettings = loadAudioSettings();
+soundEffectsToggle.checked = initialAudioSettings.soundEnabled;
+volumeSlider.value = String(initialAudioSettings.volume);
+volumeValue.textContent = `${initialAudioSettings.volume}%`;
 
 function createSoundEffectsController(toggle, slider) {
   const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
@@ -786,10 +879,14 @@ menuSettingsButton.addEventListener("click", () => {
 difficultyBackButton.addEventListener("click", openMainMenu);
 statisticsBackButton.addEventListener("click", openMainMenu);
 settingsBackButton.addEventListener("click", openMainMenu);
-soundEffectsToggle.addEventListener("change", updateVolumeAvailability);
+soundEffectsToggle.addEventListener("change", () => {
+  updateVolumeAvailability();
+  saveAudioSettings();
+});
 volumeSlider.addEventListener("input", () => {
   volumeValue.textContent = `${volumeSlider.value}%`;
   gameAudio.updateSettings();
+  saveAudioSettings();
 });
 
 difficultyOptions.forEach((option) => {

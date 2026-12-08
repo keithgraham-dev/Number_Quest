@@ -21,8 +21,12 @@ the slider moves, and the slider is disabled while sound effects are turned off.
 The native Web Audio API generates restrained cues for higher/lower guesses,
 round starts, victories, defeats, and key screen navigation. Turning sound off
 silences cues without changing the selected volume, and setting volume to 0%
-mutes them. Sound settings are temporary and reset when the page is reloaded;
-persisting them is planned for Phase 3C Stage 3.
+mutes them. Preferences are saved in `localStorage` under
+`numberQuest.audioSettings` and persist across page reloads, with defaults of
+ON and 60%. Preferences remain saved across browser restarts as well. If
+browser storage is unavailable, blocked, or contains invalid data, the game
+safely uses defaults or keeps changes for the current page; an accessible
+status message explains storage problems.
 
 ## How to play
 
